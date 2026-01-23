@@ -1,0 +1,65 @@
+#!/bin/bash
+
+# ---------- VARIABLES ----------
+# MariaDB credentials
+DB_USER="CHAYMAE1"
+DB_PASS="123456789"
+DB_NAME="mydatabase"
+
+# Backup folder
+BACKUP_DIR="/home/kanami/mariadb.backups"
+mkdir -p $BACKUP_DIR
+
+# Log file
+LOG_FILE="/home/kanami/monitor.log"
+
+# Date/time
+DATE=$(date +%Y-%m-%d_%H-%M-%S)
+
+# ---------- APACHE MONITOR ----------
+if systemctl is-active --quiet apache2; then
+    echo "$DATE - Apache is running" >> $LOG_FILE
+else
+    echo "$DATE - Apache is NOT running" >> $LOG_FILE
+fi
+
+# ---------- MARIADB MONITOR ----------
+if mysqladmin -u $DB_USER -p$DB_PASS ping > /dev/null 2>&1; then
+    echo "$DATE - MariaDB is UP" >> $LOG_FILE
+else
+    echo "$DATE - MariaDB is DOWN" >> $LOG_FILE
+fi
+
+# ---------- AUTOMATIC MARIADB BACKUP ----------
+# Backup filename
+BACKUP_FILE="${BACKUP_DIR}/${DB_NAME}_$DATE.sql"
+
+# Dump database
+mysqldump -u $DB_USER -p$DB_PASS $DB_NAME > $BACKUP_FILE
+
+if [ $? -eq 0 ]; then
+    echo "$DATE - Backup successful: $BACKUP_FILE" >> $LOG_FILE
+else
+    echo "$DATE - Backup FAILED" >> $LOG_FILE
+fi
+
+# ---------- CLEAN OLD BACKUPS ----------
+# Delete backups older than 7 days
+find $BACKUP_DIR -type f -mtime +7 -name "*.sql" -exec rm {} \;
+# Date and time
+echo "=== Monitoring Report $(date) ===" >> /home/kanami/monitor.log
+
+# CPU usage
+echo "CPU Usage:" >> /var/log/monitor.log
+top -bn1 | grep "Cpu(s)" >> /home/kanami/monitor.log
+
+# Memory usage
+echo "Memory Usage:" >> /var/log/monitor.log
+free -h >> /home/kanami/monitor.log
+
+# Disk usage
+echo "Disk Usage:" >> /home/kanami/monitor.log
+df -h >> /home/kanami/monitor.log
+echo -e "\n" >> /home/kanami/monitor.log
+
+
