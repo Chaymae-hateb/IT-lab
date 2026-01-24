@@ -2,7 +2,7 @@
 this lab demonstrates a IT lab project built on Ubuntu Server setup with DHCP/ Static IP configuration, Appache, PHP, MariaDB, Monitoring und Backup scripts and Glances  
 The goal of this lab is to demonstrate practical skills in Linux system administration, networking, web services, databases, security, automation, and monitoring.
 ## LAB ARCHITECTURE 
-![Network Diagram](images/network-diagram.png)
+![Network Diagram](Images/network-diagram.png)
 The lab runs on a virtual machine using NAT networking, allowing internet access while keeping the system isolated from the host network.
 - A static IP address was configured to ensure stable access to services such as Apache and MariaDB.
 - Operating System: Ubuntu Server
